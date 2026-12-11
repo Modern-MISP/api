@@ -138,9 +138,8 @@ def authorize(
 
     async def authorizer(
         db: Annotated[Session, Depends(get_db)],
-        authorization: Annotated[str, Depends(APIKeyHeader(name="authorization"))],
+        authorization: Annotated[str, Depends(APIKeyHeader(name="authorization", auto_error=False))],
     ) -> Auth:
-        authorization = authorization.replace("Bearer ", "")
         """
         Generates an auth object, which contains the result of the authentication proccess.
 
@@ -157,6 +156,8 @@ def authorize(
 
         if not authorization:
             raise HTTPException(status.HTTP_401_UNAUTHORIZED)
+
+        authorization = authorization.replace("Bearer ", "")
 
         # check for workers
         if strategy in [AuthStrategy.WORKER_KEY, AuthStrategy.ALL] and authorization == config.WORKER_KEY:
